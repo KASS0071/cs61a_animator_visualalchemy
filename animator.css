@@ -1,0 +1,352 @@
+/* All styling for the Animator app. Its code only attaches class names. */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+
+/* ── Layout: two columns ─────────────────────────────────────────────────── */
+
+.app {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  background: #1a1a2e;
+  color: #d4c5a0;
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+}
+
+/* Left column: the code editor. */
+.code-col {
+  width: 42%;
+  min-width: 320px;
+  max-width: 720px;
+  flex-shrink: 0;
+  display: flex;
+  border-right: 1px solid #3a3a5e;
+  background: #0f0f1e;
+}
+
+/* The code column stays in the DOM when collapsed, so CodeMirror keeps its
+   state; hiding it gives the right column the full width. */
+.app.code-hidden .code-col { display: none; }
+
+/* A small emoji button (the code pane's collapse toggle, and the playback
+   controls once they exist). */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #2a2a4a;
+  color: #d4c5a0;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  padding: 5px 8px;
+}
+.icon-btn:hover { background: #3a3a5e; }
+
+/* ── Code panel (left column) ───────────────────────────────────────────── */
+
+.code-panel {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #1a1a3e;
+  border-bottom: 1px solid #3a3a5e;
+}
+.code-title {
+  color: #e8d8b0;
+  font-family: 'Georgia', serif;
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+
+/* Wrapper holding the editor. */
+.code-editor-wrap {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+}
+/* CodeMirror mount node: grows to fill the panel. */
+.code-editor {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+  background: #0d0d1a;
+}
+.code-editor .cm-editor { width: 100%; height: 100%; }
+
+/* Collapsible reference of the built-ins available to draw functions. */
+.reference {
+  margin: 8px 14px 0;
+  border: 1px solid #3a3a5e;
+  border-radius: 4px;
+  background: #0d0d1a;
+  overflow: hidden;
+}
+.reference-summary {
+  padding: 6px 12px;
+  cursor: pointer;
+  color: #b8a888;
+  font-family: monospace;
+  font-size: 12px;
+  user-select: none;
+}
+.reference-summary:hover { color: #e8d8b0; }
+.reference-body {
+  padding: 4px 12px 10px;
+  border-top: 1px solid #3a3a5e;
+}
+.reference-group { margin-top: 8px; }
+.reference-group-title {
+  color: #8a8aca;
+  font-family: monospace;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+.reference-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding: 1px 0;
+}
+.reference-sig {
+  color: #89ddff;
+  font-family: monospace;
+  font-size: 12px;
+  white-space: pre;
+}
+.reference-desc { color: #6a7a8a; font-size: 11px; }
+
+/* ── Animation area (right column) ──────────────────────────────────────── */
+
+.canvas-area {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0a0a14;
+  container-type: size;
+}
+
+/* The interpreter's List(Path) (or its error), shown as text before the
+   animation pane is built. */
+.output {
+  align-self: stretch;
+  margin: 0;
+  padding: 16px;
+  overflow: auto;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #cfe3ff;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+/* Leave room for the reveal button, which only overlays this pane while the
+   code column is hidden. */
+.app.code-hidden .output { padding-top: 48px; }
+
+/* Button that reveals the code column again when it is hidden. */
+.reveal-code {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 10;
+}
+
+/* A centred square that fits the (possibly non-square) animation area. Give your
+   <canvas> this class, so that drawings aren't stretched. */
+.canvas {
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+}
+
+
+/* Library and playback controls stay above the square drawing viewport. */
+.drawing-col { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.controls {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 14px;
+  padding: 14px 18px; border-bottom: 1px solid #3a3a5e; background: #16162c;
+}
+.controls label { display: flex; flex-direction: column; gap: 7px; font-size: 12px; }
+.controls .drawing-picker { flex: 1; min-width: 150px; }
+.controls select {
+  color: #e8d8b0; background: #0d0d1a; border: 1px solid #4a4a8a;
+  padding: 7px 9px; border-radius: 4px; max-width: 100%;
+}
+.controls input[type="range"] { width: 140px; accent-color: #89ddff; }
+.controls :focus-visible { outline: 2px solid #89ddff; outline-offset: 3px; }
+.drawing-error {
+  position: absolute; bottom: 16px; left: 16px; right: 16px;
+  max-height: 45%; overflow: auto; padding: 14px; border: 1px solid #b66979;
+  border-radius: 6px; background: #281923; color: #ffbfca;
+  white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5;
+}
+@media (max-width: 700px) {
+  .code-col { min-width: 240px; width: 44%; }
+  .controls { gap: 10px; padding: 10px; }
+  .controls input[type="range"] { width: 115px; }
+}
+
+/* Workspace navigation keeps the original Animator mounted and intact. */
+:root { color-scheme: dark; }
+.workspace { height: 100dvh; background: #10121b; color: #e6e6ee; font-family: system-ui, sans-serif; }
+.workspace-header { height: 64px; display: flex; align-items: center; padding: 0 26px; gap: 32px; border-bottom: 1px solid #30313e; background: #161822; }
+.workspace-brand { font-size: 13px; font-weight: 700; letter-spacing: .14em; color: #d6d8f0; }
+.workspace-header nav { display: flex; gap: 5px; }
+.workspace-tab { border: 0; border-radius: 7px; padding: 10px 16px; background: transparent; color: #a1a4b8; cursor: pointer; font-size: 14px; }
+.workspace-tab.active { color: #e8eaff; background: #2b2e44; }
+.import-drawing { margin-left: auto; color: #c1c7ed; border: 1px solid #424760; border-radius: 6px; padding: 8px 12px; background: transparent; cursor: pointer; font-size: 13px; }
+.workspace-pane { height: calc(100dvh - 64px); }
+.panel-hidden { display: none !important; }
+.workspace .app { height: calc(100dvh - 64px); width: 100%; }
+.lab-pane { overflow-y: auto; }
+.alchemy { max-width: 1660px; padding: 32px 38px 20px; margin: auto; }
+.lab-heading { display: flex; justify-content: space-between; align-items: center; margin-bottom: 26px; }
+.eyebrow { font-size: 11px; letter-spacing: .2em; color: #949bb9; margin-bottom: 9px; }
+.lab-heading h1 { font-family: Georgia, serif; font-weight: normal; font-size: clamp(32px, 3.2vw, 46px); letter-spacing: -.025em; color: #f1eee9; }
+.lab-subtitle { font-size: 15px; color: #a3a7b9; margin-top: 8px; }
+.local-note { font-size: 10px; letter-spacing: .15em; color: #8990a9; }
+.lab-layout { display: grid; grid-template-columns: minmax(300px, .9fr) minmax(400px, 1.35fr); gap: 26px; align-items: start; }
+.lab-inputs { min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.input-card { background: #191c28; border: 1px solid #303545; border-radius: 10px; overflow: hidden; }
+.input-card-heading { display: flex; gap: 12px; padding: 14px 16px; align-items: center; }
+.shape-letter { border: 1px solid #535c7c; border-radius: 8px; background: #2b3047; color: #c8d1ff; height: 34px; width: 34px; display: grid; place-items: center; font: 20px Georgia, serif; }
+.input-card:nth-child(2) .shape-letter { background: #3a2c2a; border-color: #76584a; color: #f3c8a8; }
+.input-card h2 { font-size: 14px; font-weight: 500; color: #e0e3f2; margin-bottom: 3px; }
+.input-card-heading span:not(.shape-letter) { font-size: 11px; color: #9198b0; }
+.color-picker { margin-left: auto; display: flex; align-items: center; gap: 7px; font-size: 11px; color: #a9b0c8; }
+.color-picker input { width: 26px; height: 26px; border: 0; background: transparent; padding: 0; cursor: pointer; }
+.input-tools { display: flex; align-items: center; gap: 6px; padding: 0 16px 12px; flex-wrap: wrap; }
+.input-tools span { font-size: 11px; color: #848da8; margin-right: 5px; }
+.input-tools button { background: #222737; border: 1px solid #353d52; border-radius: 4px; color: #bdc6df; font-size: 11px; padding: 4px 7px; cursor: pointer; }
+.alchemy-editor { height: 174px; min-height: 174px; border-top: 1px solid #2b3040; border-bottom: 1px solid #2b3040; }
+.alchemy-editor .cm-content { font-size: 12px; }
+.input-preview { min-height: 68px; display: flex; align-items: center; gap: 12px; padding: 8px 14px; }
+.input-preview canvas { width: 58px; height: 58px; flex: none; border-radius: 6px; }
+.input-preview > span { color: #78829d; font-size: 10px; font-family: ui-monospace, monospace; }
+.lab-input-error { color: #f3a9a9; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; line-height: 1.5; max-height: 110px; overflow: auto; }
+.lab-shape { font-size: 12px; color: #959db9; display: flex; flex-direction: column; gap: 10px; padding: 4px; }
+.alchemy input[type="range"] { width: 100%; accent-color: #acb8ff; cursor: pointer; }
+.lab-output { min-width: 0; background: #191c28; border: 1px solid #303545; border-radius: 10px; overflow: hidden; }
+.lab-modes { display: flex; padding: 10px; gap: 6px; }
+.mode { flex: 1; border: 1px solid transparent; background: transparent; color: #a0a8c0; border-radius: 6px; padding: 10px 4px; cursor: pointer; font-size: 13px; }
+.mode.selected { background: #30364d; border-color: #485272; color: #e3e7ff; }
+.mode-description { padding: 0 20px 16px; font-size: 12px; line-height: 1.6; color: #949db7; min-height: 54px; }
+.alchemy-stage { height: clamp(300px, 40vh, 560px); position: relative; background: #10121b; border-block: 1px solid #2b3040; }
+.alchemy-stage > canvas { width: 100%; height: 100%; display: block; }
+.stage-caption { position: absolute; bottom: 14px; left: 18px; font-size: 9px; letter-spacing: .18em; color: #66708b; pointer-events: none; }
+.lab-stage-error { position: absolute; inset: 0; display: grid; place-items: center; padding: 40px; color: #d0a6ab; font-size: 14px; text-align: center; }
+.lab-timeline { padding: 18px 20px 20px; }
+.timeline-label { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 10px; letter-spacing: .14em; color: #9ca5bf; }
+.timeline-label strong { font-size: 16px; font-weight: normal; letter-spacing: 0; color: #d3dbff; font-variant-numeric: tabular-nums; }
+.playback-row { display: flex; align-items: center; gap: 9px; margin-top: 17px; }
+.lab-primary, .lab-secondary { border: 1px solid #555f80; border-radius: 6px; padding: 8px 18px; font-size: 12px; cursor: pointer; }
+.lab-primary { background: #b8c3ff; color: #1b2138; }
+.lab-secondary { background: transparent; color: #c2cbe5; }
+.lab-rate { display: flex; align-items: center; gap: 8px; margin-left: auto; color: #8f99b4; font-size: 12px; }
+.lab-rate select { background: #222737; color: #cad2e9; border: 1px solid #3d465d; border-radius: 4px; padding: 6px 8px; }
+.blend-control { display: flex; flex-direction: column; gap: 10px; padding-top: 18px; margin-top: 18px; border-top: 1px solid #303545; font-size: 12px; color: #b0b9d2; }
+.blend-control small { font-size: 10px; line-height: 1.4; color: #838da8; }
+.lab-footnote { color: #737d98; font-size: 10px; margin-top: 20px; text-align: right; line-height: 1.6; }
+.editor-fallback { width: 100%; height: 100%; resize: none; padding: 12px; border: 0; color: #c4cbe6; background: #0d0d1a; font: 12px/1.6 ui-monospace, monospace; }
+.workspace :focus-visible { outline: 2px solid #b8c3ff; outline-offset: 3px; }
+.alchemy button:disabled { opacity: .4; cursor: default; }
+@media (min-width: 1500px) { .alchemy-editor { height: 210px; } }
+@media (max-width: 900px) {
+  .alchemy { padding: 24px 18px; }
+  .lab-layout { grid-template-columns: 1fr; gap: 20px; }
+  .lab-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .lab-shape { grid-column: 1/-1; }
+  .local-note { display: none; }
+  .workspace-header { padding: 0 14px; gap: 14px; }
+  .workspace-brand { font-size: 10px; letter-spacing: .08em; }
+  .import-drawing { font-size: 11px; max-width: 150px; }
+}
+@media (max-width: 600px) {
+  .workspace-header { height: auto; min-height: 64px; padding: 10px 12px; gap: 8px; flex-wrap: wrap; }
+  .workspace-brand { width: 100%; }
+  .workspace-tab { padding: 8px 10px; }
+  .workspace-pane { height: calc(100dvh - 96px); }
+  .workspace .app { height: calc(100dvh - 96px); }
+  .workspace .code-col { width: 45%; min-width: 160px; }
+  .lab-inputs { display: flex; }
+  .alchemy { padding: 24px 12px; }
+  .lab-heading h1 { font-size: 36px; }
+  .lab-subtitle { font-size: 13px; }
+  .alchemy-stage { height: 340px; }
+  .input-preview > span { font-size: 10px; }
+  .lab-footnote { text-align: left; }
+}
+
+/* Transformation DNA: parents, live result and rules share one workbench. */
+.alchemy { max-width: 1840px; padding: 26px 24px 20px; }
+.lab-layout { grid-template-columns: minmax(260px, .9fr) minmax(350px, 1.4fr) minmax(250px, .8fr); gap: 18px; }
+.alchemy-editor { height: 130px; min-height: 130px; }
+.input-card-heading { padding: 12px; }
+.input-tools { padding: 0 12px 10px; }
+.input-preview { min-height: 58px; padding: 6px 12px; }
+.input-preview canvas { width: 46px; height: 46px; }
+.input-preview > span { overflow-wrap: anywhere; }
+.dna-panel { border: 1px solid #353a50; background: #1a1e2c; border-radius: 10px; padding: 18px; min-width: 0; }
+.dna-heading h2 { font: 25px Georgia, serif; color: #e4e7fa; line-height: 1.15; }
+.dna-heading > p:last-child { font-size: 12px; color: #9ba5bf; line-height: 1.5; margin-top: 8px; }
+.dna-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 10px; }
+.dna-actions button { padding: 8px 10px; font-size: 12px; }
+.dna-control { display: flex; flex-direction: column; gap: 8px; padding: 16px 0; border-bottom: 1px solid #30374b; }
+.dna-control-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; color: #c9d1e8; }
+.dna-control-title strong { color: #d3dcff; font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.dna-range-ends { display: flex; justify-content: space-between; font-size: 10px; color: #8995b1; }
+.dna-control small { font-size: 11px; line-height: 1.5; color: #8e9ab6; }
+.dna-signature { margin-top: 16px; padding: 10px; border: 1px solid #3c4664; border-radius: 5px; background: #20283b; color: #b7c9ff; font: 12px/1.5 ui-monospace, monospace; overflow-wrap: anywhere; }
+.dna-note { font-size: 11px; line-height: 1.6; margin-top: 12px; color: #8c99b5; }
+.stage-dna { position: absolute; top: 14px; left: 18px; font: 10px ui-monospace, monospace; color: #8b9bbb; pointer-events: none; }
+.dna-quality { padding: 12px 18px; border-top: 1px solid #4c4633; background: #2a271e; color: #decfa3; font-size: 12px; line-height: 1.5; }
+@media (max-width: 1100px) {
+  .lab-layout { grid-template-columns: minmax(280px, .9fr) minmax(360px, 1.2fr); }
+  .dna-panel { grid-column: 1/-1; }
+  .dna-controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 24px; }
+}
+@media (max-width: 900px) {
+  .lab-layout { grid-template-columns: 1fr; }
+  .dna-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .alchemy-editor { height: 174px; min-height: 174px; }
+}
+@media (max-width: 600px) {
+  .alchemy { padding: 24px 12px; }
+  .dna-controls { grid-template-columns: 1fr; }
+  .dna-panel { padding: 16px; }
+  .dna-control-title { font-size: 14px; }
+  .dna-control small, .dna-note { font-size: 12px; }
+}
+@media (min-width: 1101px) {
+  .lab-output { position: sticky; top: 14px; }
+}
+@media (min-width: 1101px) {
+  .lab-output .alchemy-stage { height: clamp(250px, 36vh, 460px); }
+  .lab-output .lab-timeline { padding: 14px 16px; }
+  .lab-output .blend-control { margin-top: 12px; padding-top: 12px; gap: 8px; }
+}
+@media (min-width: 1101px) {
+  .dna-panel { position: sticky; top: 14px; max-height: calc(100dvh - 96px); overflow-y: auto; overscroll-behavior: contain; }
+}
