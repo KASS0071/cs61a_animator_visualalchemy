@@ -350,3 +350,28 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
 @media (min-width: 1101px) {
   .dna-panel { position: sticky; top: 14px; max-height: calc(100dvh - 96px); overflow-y: auto; overscroll-behavior: contain; }
 }
+
+/* A fixed camera: head to half a skirt, with headroom for the small hop. */
+.alchemy-stage { display: flex; }
+.alchemy-result { flex: 1; min-width: 0; height: 100%; }
+.alchemy-result > canvas { display: block; width: 100%; height: 100%; }
+.companion-slot { width: clamp(150px, 31%, 180px); flex: none; align-self: flex-start; padding: 30px 0 8px; }
+.form-weaver { width: 100%; }
+.companion-figure { width: 100%; aspect-ratio: 916 / 1717; position: relative; overflow: hidden; background: #10121b; }
+.companion-avatar, #companion-magic { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+.companion-caption { display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 31px; padding: 0 4px; color: #97a4c1; text-align: center; }
+.companion-name { font-size: 9px; letter-spacing: .15em; color: #bac3db; }
+#companion-status { font-size: 10px; line-height: 1.4; }
+.companion-toggle { position: absolute; right: 9px; top: 9px; border: 1px solid #3c435a; border-radius: 5px; padding: 4px 7px; background: #171b28dc; color: #aab6d2; font-size: 10px; cursor: pointer; z-index: 2; }
+.with-companion .stage-caption { max-width: 57%; font-size: 8px; line-height: 1.5; }
+@media (min-width: 1101px) { .lab-output .alchemy-stage { height: clamp(380px, 48vh, 500px); } }
+@media (max-width: 600px) {
+ .companion-slot { width: 43%; max-width: 180px; }
+ .companion-name { font-size: 8px; }
+ #companion-status { font-size: 9px; }
+ .with-companion .stage-caption { max-width: 48%; }
+ .with-companion .stage-dna { max-width: 52%; font-size: 8px; line-height: 1.5; }
+}
+
+.companion-frame-handle { display: block; width: 100%; padding: 5px 4px; border: 0; border-top: 1px solid #45455d; border-radius: 0; background: #171a27; color: #9da7c1; font-size: 10px; cursor: ns-resize; touch-action: none; user-select: none; }
+.companion-frame-handle:focus-visible { outline: 2px solid #b4b8ec; outline-offset: -2px; }
